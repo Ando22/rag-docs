@@ -1,0 +1,56 @@
+[tool.poetry]
+name = "docsrag"
+version = "0.1.0"
+description = "Self-hostable docs RAG backend with FastAPI, Chroma, and CLI tooling."
+authors = ["docsrag contributors"]
+license = "MIT"
+readme = "../README.md"
+packages = [{ include = "docsrag" }]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+beautifulsoup4 = "^4.12.3"
+chromadb = "^0.5.23"
+fastapi = "^0.115.6"
+httpx = "^0.28.1"
+openai = "^1.68.2"
+pydantic = "^2.10.5"
+pydantic-settings = "^2.7.1"
+python-dotenv = "^1.0.1"
+sqlalchemy = "^2.0.38"
+trafilatura = "^1.12.2"
+typer = "^0.15.1"
+uvicorn = { extras = ["standard"], version = "^0.34.0" }
+lxml = "^5.3.0"
+playwright = { version = "^1.50.0", optional = true }
+
+[tool.poetry.group.dev.dependencies]
+black = "^24.10.0"
+pytest = "^8.3.4"
+pytest-asyncio = "^0.25.2"
+ruff = "^0.8.6"
+
+[tool.poetry.extras]
+playwright = ["playwright"]
+
+[tool.poetry.scripts]
+docsrag = "docsrag.cli:app"
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[build-system]
+requires = ["poetry-core>=1.9.0"]
+build-backend = "poetry.core.masonry.api"
