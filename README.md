@@ -2,88 +2,124 @@
 
 *Local-first documentation reasoning for engineers and AI coding agents.*
 
-DocsRAG is an open-source, self-hostable platform for turning public technical documentation into a grounded reasoning layer. It crawls docs, extracts structured sections, indexes explanation-oriented content, links relevant code examples, and answers implementation-focused questions with citations using your own local setup and provider configuration.
+DocsRAG is an open-source, self-hostable platform that turns public technical documentation into a grounded reasoning layer. It crawls docs, extracts structured sections, separates explanations from code examples, and answers implementation-focused questions with citations — using your own local setup and provider configuration.
 
-Why now? In the era of AI-assisted coding, normal docs search and naive RAG are often not enough. Engineers and coding agents increasingly need answers that are specific, grounded, and actionable, not just related paragraphs retrieved from a large documentation site.
+**Why now?**  
+In the era of AI-assisted coding, normal docs search and naive RAG are no longer enough. Engineers and coding agents need answers that are **specific, grounded, and actionable** — not just related paragraphs retrieved from a large documentation site.
+
+---
+
+## Why I Built This
+
+When I’m working on integrations (Stripe, APIs, SDKs, etc.), I constantly find myself going back and forth between documentation pages.
+
+You search for something simple like:
+
+> “how to generate an API key”
+
+And you end up:
+- opening multiple pages  
+- reading partially related sections  
+- piecing together steps manually  
+- guessing which code example actually applies  
+
+Even with AI tools, the answers are often:
+- incomplete  
+- not grounded in the actual docs  
+- or missing the exact implementation details  
+
+DocsRAG was built to fix that.
+
+Instead of just searching documentation, it tries to **understand how the docs are structured** and return:
+- clear explanations  
+- actionable steps  
+- relevant code examples  
+- grounded answers with citations  
+
+---
 
 ## The Idea
 
-Engineers and AI coding tools often struggle to find the exact implementation guidance they need inside large documentation sites. The useful answer is usually buried across multiple pages, mixed with navigation noise, broad conceptual text, and code examples that are not well connected to the explanation around them.
+Engineers and AI coding tools struggle to find exact implementation guidance inside large documentation sites.
 
-DocsRAG turns public documentation into a structured reasoning layer. Instead of treating docs as one big text corpus, it separates explanation from examples, preserves section context, and builds a retrieval flow that is better suited for practical engineering questions.
+The useful answer is usually:
+- buried across multiple pages  
+- mixed with navigation noise  
+- surrounded by high-level explanations  
+- disconnected from the code examples  
+
+DocsRAG turns documentation into a **structured reasoning layer**.
+
+Instead of treating docs as one big text corpus, it:
+- separates explanation from examples  
+- preserves section context  
+- builds a retrieval flow optimized for real engineering questions  
+
+---
 
 ## The Problem
 
-Technical documentation is usually written for browsing, not for implementation-time reasoning.
+Technical documentation is designed for browsing — not for implementation-time reasoning.
 
-- Docs are large, fragmented, and often spread across many pages.
-- Engineers usually need exact implementation steps, not broad summaries.
-- AI coding tools can hallucinate when the retrieved context is incomplete or too generic.
-- Code examples and explanations are often present, but not tightly connected at retrieval time.
-- Standard docs chatbots often return related pages rather than the exact section that answers the question.
-- Naive RAG pipelines frequently treat every chunk the same, even when some chunks are explanation, some are reference, and some are raw examples.
+- Docs are large, fragmented, and spread across many pages  
+- Engineers need exact steps, not broad summaries  
+- AI tools hallucinate when context is incomplete  
+- Code examples and explanations are not tightly linked  
+- Docs chatbots often return *related* pages, not the *right* ones  
+- Naive RAG treats all chunks equally (explanation, reference, examples)
+
+---
 
 ## The Solution
 
-DocsRAG is built as a staged documentation reasoning engine.
+DocsRAG is a **staged documentation reasoning engine**.
 
-It crawls public technical docs, extracts structured sections, separates explanation blocks from code examples, and keeps those pieces linked by page and section context. When a question comes in, the system retrieves explanation-first context, adds only relevant code examples, checks whether the docs actually support the answer, and then generates a grounded response with citations.
+It:
+- crawls public technical docs  
+- extracts structured sections  
+- separates explanation blocks from code examples  
+- keeps them linked by section/page context  
 
-The goal is not to be a generic chatbot over docs. The goal is to help engineers and AI agents answer implementation-oriented questions more reliably from official documentation.
+When a question comes in:
+- retrieves explanation-first context  
+- attaches only relevant code examples  
+- validates whether the docs actually support the answer  
+- generates a grounded response with citations  
+
+The goal is not to be a generic docs chatbot.
+
+👉 The goal is to help engineers and AI agents answer **implementation questions reliably from official docs.**
+
+---
 
 ## Why DocsRAG Is Different
 
-- It is implementation-oriented, not just summary-oriented.
-- It retrieves explanations first, then attaches code examples that actually help.
-- It keeps code examples linked to the sections they came from.
-- It uses an intent-aware retrieval pipeline rather than a single retrieval step.
-- It includes support validation before answering, so the system can refuse unsupported claims.
-- It is designed for both human developers and AI coding workflows.
-- It is local-first and self-hostable, with bring-your-own-provider configuration.
+- Implementation-oriented, not summary-oriented  
+- Explanation-first retrieval  
+- Code examples are **linked to their actual context**  
+- Intent-aware retrieval pipeline  
+- Support validation before answering  
+- Designed for humans *and* AI agents  
+- Local-first and self-hostable  
+
+---
 
 ## How It Works
 
-The flow is designed to stay readable and inspectable:
+1. User adds a public documentation URL  
+2. Docs are crawled and extracted  
+3. Content is parsed into structured sections  
+4. Explanation blocks and code examples are stored separately but linked  
+5. Explanation chunks are indexed  
+6. User asks a question  
+7. Intent analysis + query planning  
+8. Retrieval + reranking  
+9. Support validation  
+10. Relevant code examples are attached  
+11. Final grounded answer is generated with citations  
 
-1. A user adds a public documentation URL.
-2. Docs are crawled with same-origin and crawl controls.
-3. Markdown-like page content is extracted and parsed into structured sections.
-4. Explanation blocks and code examples are stored separately, but linked by page and section context.
-5. Explanation chunks are indexed for retrieval, while metadata and crawl state are persisted locally.
-6. The user asks a question.
-7. Intent analysis and query planning determine what kind of answer is needed.
-8. Candidate explanation chunks are retrieved and reranked.
-9. Support validation checks whether the documentation actually answers the question.
-10. Relevant code examples are attached when they improve the answer.
-11. A final grounded answer is composed with citations.
+<img width="1766" height="659" alt="concept" src="https://github.com/user-attachments/assets/22abd523-938f-48a8-8968-540e58091757" />
 
-```text
-Public docs URL
-      |
-      v
-[ Crawl + Extract ]
-      |
-      v
-[ Structured sections ]
-      |
-      +--> explanation chunks ----> Chroma index
-      |
-      +--> linked code examples --> local metadata
-                                      |
-Question -----------------------------+
-      |
-      v
-[ Intent analysis + query planning ]
-      |
-      v
-[ Retrieval + reranking ]
-      |
-      v
-[ Support validation ]
-      |
-      v
-[ Answer composition with citations + relevant examples ]
-```
 
 ## Architecture / Approach
 
